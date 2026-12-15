@@ -8,6 +8,7 @@ import '../services/db_helper.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
 import '../utils/nepali_months.dart';
+import '../utils/sound.dart';
 import '../widgets/common.dart';
 import 'calendar_screen.dart';
 import 'history_screen.dart';
@@ -63,6 +64,13 @@ class _HomeScreenState extends State<HomeScreen> {
       _hideTotals = hideTotals;
       _loading = false;
     });
+  }
+
+  Future<void> _toggleTotals() async {
+    tapFeedback();
+    final hide = !_hideTotals;
+    setState(() => _hideTotals = hide);
+    await DBHelper.instance.setBool('hide_home_totals', hide);
   }
 
   Future<void> _changeMonth() async {
@@ -143,7 +151,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Money Tracker'),
-        leading: const SizedBox.shrink(),
+        // Shows or hides the totals. Saves the same setting as the switch in
+        // Home page settings, so the two always agree.
+        leading: IconButton(
+          icon: Icon(_hideTotals
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined),
+          tooltip: _hideTotals ? 'Show totals' : 'Hide totals',
+          onPressed: _toggleTotals,
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),

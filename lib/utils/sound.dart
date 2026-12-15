@@ -11,10 +11,21 @@ import 'package:flutter/services.dart';
 class Sound {
   Sound._();
 
+  /// Don't ask Android for audio focus, so music or a podcast playing in
+  /// another app carries on while our effects play over it.
+  static final AudioContext _mixWithOthers = AudioContext(
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+  );
+
   static final AudioPlayer _tapPlayer = AudioPlayer()
+    ..setAudioContext(_mixWithOthers)
     ..setPlayerMode(PlayerMode.lowLatency)
     ..setReleaseMode(ReleaseMode.stop);
   static final AudioPlayer _savePlayer = AudioPlayer()
+    ..setAudioContext(_mixWithOthers)
     ..setPlayerMode(PlayerMode.lowLatency)
     ..setReleaseMode(ReleaseMode.stop);
 
